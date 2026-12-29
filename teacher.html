@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>متابعة سباق المجرّة</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@500;700;800&display=swap">
+<style>
+:root{--ink:#eef0ff;--soft:#b9c2e6;--bg:#151a3d;--card:#212858;--line:#4a5596;--teal:#79d3cc;--gold:#f0cf8a}
+*{box-sizing:border-box;margin:0;min-width:0}body{background:var(--bg);color:var(--ink);font:700 17px/1.5 Tajawal,Tahoma,sans-serif;color-scheme:dark;min-height:100vh}
+button{font:inherit;color:inherit;border:0;cursor:pointer;border-radius:12px;padding:8px 18px;min-height:44px}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{padding:14px max(16px,3vw);display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
+h1,h2{font:400 34px/1.2 Lalezar,Tajawal,sans-serif}h2{font-size:25px;margin-bottom:8px}#net{font-size:15px;color:var(--soft)}
+.act{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}.a{background:var(--gold);color:#2c2145}.b{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line)}
+main{padding:0 max(16px,3vw) 40px;display:grid;gap:20px}
+#lob{border-radius:20px;overflow:hidden;position:relative;background:#232a63}#lob iframe{display:block;width:100%;height:min(70vh,760px);border:0}#lob:fullscreen iframe{height:100vh}
+#go{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:linear-gradient(#f5dba0,#e3b968);color:#2c2145;font:400 28px/1.3 Lalezar,Tajawal;padding:10px 46px;box-shadow:0 5px 0 #a47d3c;white-space:nowrap}
+#full{position:absolute;bottom:12px;left:12px;background:#151a3dcc;font-size:15px}
+#sum{font-size:20px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:10px;list-style:none;padding:0;margin-top:10px}
+#list li{background:var(--card);border-radius:16px;padding:10px 14px;display:grid;grid-template-columns:60px 1fr auto;gap:2px 12px;align-items:center}
+#list img{grid-row:1/3;width:60px;height:50px;object-fit:cover;border-radius:12px}#list b{font-size:19px;overflow-wrap:anywhere}#list em{font-style:normal;font-weight:800}#list span{color:var(--soft);font-size:15px;grid-column:2}
+.x{padding:2px 12px;min-height:32px;font-size:15px;background:#343d7a}
+.bar{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:4px}.bar i{height:11px;border-radius:6px;background:#141939;overflow:hidden}.bar i::before{content:'';display:block;height:100%;width:var(--w);background:linear-gradient(90deg,var(--gold),var(--teal));border-radius:6px;transition:width .6s}
+.end{box-shadow:inset 0 0 0 2px var(--gold)}.off{opacity:.6}
+#fl{padding:0;list-style:none;counter-reset:n;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:8px;font-size:15px;color:var(--soft)}#fl li{counter-increment:n;background:var(--card);border-radius:14px;padding:6px 14px;display:flex;align-items:center;gap:10px}#fl li::before{content:counter(n);font:400 28px/1 Lalezar,Tajawal;color:var(--gold);min-width:32px;text-align:center}#fl li:nth-child(-n+3){box-shadow:inset 0 0 0 2px var(--gold)}#fl img{width:46px;height:38px;object-fit:cover;border-radius:9px}#fl b{font-size:19px;color:var(--ink);margin-inline-end:auto;overflow-wrap:anywhere}
+#none{max-width:52ch;font-size:18px;color:var(--soft)}
+#rev ol{padding-inline-start:24px;display:grid;gap:6px;font-weight:500}#rev strong{color:var(--gold);font-weight:800}
+</style><script src="questions.js"></script><script src="net.js"></script></head><body>
+<header><div><h1>متابعة سباق المجرّة</h1><p id="net" aria-live="polite">جارٍ الاتصال…</p></div>
+<div class="act"><button class="a" id="copy">نسخ رابط الطالبات</button><button class="b" id="mine">نسخ رابط متابعتي</button><button class="b" id="new">جلسة جديدة</button></div></header>
+<main><div id="lob"><iframe id="fr" title="ساحة السباق" src="./index.html?view" allowfullscreen></iframe><button id="full">ملء الشاشة</button><button id="go">ابدئي السباق</button></div>
+<section id="fin" hidden><h2>ترتيب الوصول إلى المنارة</h2><ol id="fl"></ol></section>
+<section><p id="sum"></p><ul id="list"></ul><p id="none">لم تدخل أي طالبة بعد. انسخي رابط الطالبات وأرسليه لهن، وستظهر أسماؤهن هنا فور دخولهن.</p></section>
+<section id="rev" hidden><h2>أكثر الأسئلة حاجة إلى المراجعة</h2><ol id="rl"></ol></section></main>
+<script>
+const $=i=>document.getElementById(i),get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const R=room()||get('mj-room')||newRoom();put('mj-room',R);history.replaceState(0,'','#r='+R);
+let G={},Z={go:0,x:[]},IM=[],N,ct;try{G=JSON.parse(get('mj-'+R))||{};Z=JSON.parse(get('mj-z'+R))||Z}catch(e){}
+const FN=()=>Object.values(G).filter(g=>g.e).sort((a,b)=>(a.f||0)-(b.f||0)),L0=()=>{const F=FN();return Object.values(G).sort((a,b)=>a.j-b.j).map(g=>[g.id,g.n,g.c,g.p,g.e,F.indexOf(g)+1])},view=()=>$('fr').contentWindow?.postMessage({mj:1,L:L0(),go:Z.go},'*');
+const cast=()=>{clearTimeout(ct);ct=setTimeout(()=>{N?.send({L:L0(),go:Z.go,x:Z.x});view()},400)};
+addEventListener('message',e=>{if(e.source==$('fr').contentWindow&&e.data?.mj&&Array.isArray(e.data.im)){IM=e.data.im;draw();setTimeout(view,300)}});
+const phase=()=>$('go').hidden=!!Z.go;$('go').onclick=()=>{Z.go=1;put('mj-z'+R,JSON.stringify(Z));phase();draw();cast()};
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('lob').requestFullscreen?.();
+function draw(){const L=Object.values(G).sort((a,b)=>a.n.localeCompare(b.n,'ar')),now=Date.now(),on=g=>now-g.seen<50000,dn=g=>[...g.q].filter(c=>c=='1'||c=='2').length,F=FN();
+ $('fin').hidden=!F.length;$('fl').replaceChildren(...F.map(g=>{const l=document.createElement('li'),b=document.createElement('b'),p=new Image();p.alt='';p.src=IM[g.c]||'data:,';b.textContent=g.n;l.append(p,b,` ${[...g.q].filter(c=>c=='1').length} من 20 من أول محاولة`);return l}));
+ $('none').hidden=L.length>0;$('sum').textContent=L.length?`دخلن: ${L.length}، ووصل إلى المنارة: ${L.filter(g=>g.e).length}`:'';
+ $('list').replaceChildren(...L.map(g=>{const li=document.createElement('li'),p=new Image(),b=document.createElement('b'),x=document.createElement('button'),s=document.createElement('span'),e=document.createElement('em'),r=document.createElement('div'),w=Math.min(3,g.p/6|0);li.className=(g.e?'end ':'')+(on(g)||g.e?'':'off');p.alt='';p.src=IM[g.c]||'data:,';b.textContent=g.n;e.textContent=`${dn(g)} من 20`;
+  s.textContent=(g.e?'وصلت إلى المنارة، وترتيبها '+(F.indexOf(g)+1):(on(g)?'':'غير متصلة الآن، وآخر مكان: ')+(g.w=='lobby'?'في ساحة التجمّع':g.p>23?'أمام المنارة':WN[w]+(on(g)?{ask:'، تجيب عن سؤال',game:'، في التحدي'}[g.w]||'':'')))+(dn(g)?`. من أول محاولة: ${[...g.q].filter(c=>c=='1').length}`:'');
+  x.className='x';x.textContent='إخراج';x.title='تعود إلى شاشة الاسم';x.onclick=()=>{Z.x=[...Z.x,g.id].slice(-60);delete G[g.id];put('mj-'+R,JSON.stringify(G));put('mj-z'+R,JSON.stringify(Z));draw();cast()};
+  r.className='bar';for(let i=0;i<4;i++){const k=document.createElement('i');k.style.setProperty('--w',Math.max(0,Math.min(1,(g.p-i*6)/6))*100+'%');k.title=WN[i];r.append(k)}li.append(p,b,e,s,x,r);return li}));
+ const M=QS.map((q,i)=>[i,L.filter(g=>g.q[i]>'1').length,L.filter(g=>g.q[i]!='0').length]).filter(m=>m[1]).sort((a,b)=>b[1]-a[1]).slice(0,5);$('rev').hidden=!M.length;
+ $('rl').replaceChildren(...M.map(([i,n,t])=>{const l=document.createElement('li'),s=document.createElement('strong');s.textContent=`${n} من ${t}`;l.append(QS[i][0]+' ',s,' احتجن إلى أكثر من محاولة.');return l}))}
+draw();phase();setInterval(draw,5000);setInterval(cast,12000);
+const ok=m=>m&&typeof m.id=='string'&&m.id.length<20&&typeof m.n=='string'&&m.n&&Number.isInteger(m.p)&&m.p>=0&&m.p<=24&&typeof m.q=='string'&&/^[0-3]{20}$/.test(m.q);
+connectRoom(R,{me:'t',state:u=>$('net').textContent=u?'متصلة، والتقدّم يصل مباشرة.':'انقطع الاتصال، وتجري إعادة المحاولة…',on:m=>{if(m.up){N?.send({hi:1});cast();return}if(!ok(m))return;if(Z.x.includes(m.id)){cast();return}const o=G[m.id];if(o&&(o.t>m.t||(o.e&&!m.e)))return;if(o?.e)m.q=o.q;const nw=!o||o.n!=m.n||o.c!=m.c||o.p!=m.p||o.e!=(m.e?1:0);
+ G[m.id]={id:m.id,n:m.n.slice(0,30),p:m.p,q:m.q,e:m.e?1:0,f:o?.f||(m.e?Math.min(Number(m.f)||Date.now(),Date.now()):0),w:m.w,c:Number.isInteger(m.c)&&m.c>=0&&m.c<8?m.c:0,j:o?.j||Date.now(),t:m.t,seen:Date.now()};put('mj-'+R,JSON.stringify(G));draw();if(nw)cast()}}).then(n=>{N=n;n.send({hi:1});cast()}).catch(()=>$('net').textContent='تعذّر الاتصال. تأكدي من الإنترنت ثم حدّثي الصفحة.');
+const cp=(b,u)=>b.onclick=async()=>{const t=b.dataset.t??=b.textContent;try{await navigator.clipboard.writeText(u);b.textContent='نُسخ الرابط'}catch(e){prompt('انسخي الرابط:',u)}setTimeout(()=>b.textContent=t,2000)};
+cp($('copy'),new URL('./index.html#r='+R,location.href).href);cp($('mine'),location.href);
+let sure=0;$('new').onclick=()=>{if(!sure){sure=1;$('new').textContent='يبدأ رابط جديد. اضغطي للتأكيد';setTimeout(()=>{sure=0;$('new').textContent='جلسة جديدة'},4000);return}put('mj-room',newRoom());location.href=location.pathname;};
+</script></body></html>
