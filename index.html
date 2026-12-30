@@ -95,7 +95,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 </section>
 
 <section class="ui" id="setup" hidden><div class="sheet glass">
-    <label id="nmL">اسمكِ واسم عائلتكِ<input id="nm0" maxlength="30" autocomplete="off"></label>
+    <p id="solo" hidden>هذا الرابط للعب الفردي. للسباق مع زميلاتكِ افتحي الرابط الذي أرسلته معلمتكِ.</p><label id="nmL">اسمكِ واسم عائلتكِ<input id="nm0" maxlength="30" autocomplete="off"></label>
     <p>اختاري رائدة الفضاء ومركبتها</p><div id="chs" role="group" aria-label="الشخصيات"></div>
     <p>اختاري سماءكِ</p><div id="ths" role="group" aria-label="الخلفيات"></div>
     <button class="btn" id="join">انضمّي</button></div>
@@ -319,7 +319,7 @@ const fresh=()=>({id:Math.random().toString(36).slice(2,10),name:'',ch:0,on:0,p:
 /* الأسئلة الباقية بالترتيب؛ السؤال الذي أخطأت فيه الطالبة يعود بعد ثلاثة أسئلة */
 const QU=()=>SV.Q??=[...SV.q].map((c,i)=>c=='1'||c=='2'?-1:i).filter(i=>i>=0);
 const RM=VIEW?'':room(),KEY='majarra-v1'+RM;let SV;try{SV=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)))}catch(e){SV=fresh()}
-let mode='title',NET=null,nt=0,mute=false,GO=0,RO=[];
+let mode='title',NET=null,nt=0,mute=false,GO=0,HT=0,RO=[];
 const push=()=>{if(!NET||!SV.name||mode=='title'||mode=='setup')return;clearTimeout(nt);nt=setTimeout(()=>NET.send({id:SV.id,n:SV.name,c:SV.ch,p:SV.p,q:SV.q,s:SV.en,e:SV.e,f:SV.ft,w:mode=='lobby'?'lobby':mode=='ask'?'ask':mode=='game'?'game':'fly',t:Date.now()}).catch(()=>{}),400)};
 const save=()=>{if(!VIEW)try{localStorage.setItem(KEY,JSON.stringify(SV))}catch(e){}push()};
 /* الصوت */
@@ -506,16 +506,16 @@ let VGO=0;
 /* ---------- الدخول ---------- */
 const lbs=()=>$('lbs').textContent=RO.length>1||GO?`تجمّعنا ${RO.length}. ننطلق عندما تضغط معلمتكِ زر البدء.`:'وصلتِ! ننتظر زميلاتكِ وإشارة معلمتكِ…';
 function fromT(m){if(Array.isArray(m.x)&&m.x.includes(SV.id)){const c=SV.ch;SV=fresh();SV.ch=c;save();roster([]);clearT();card(0,0,0,0);go(()=>{wipe();offBeacon();setWorld(-1);setup();$('nm0').value='';$('nm0').classList.add('bad')});return}
- if(Array.isArray(m.L)){GO=m.go;roster(m.L.filter(x=>Array.isArray(x)&&typeof x[1]=='string'&&CH[x[2]]));if(mode=='lobby'){if(!RO.some(x=>x[0]==SV.id))roster([...RO,[SV.id,SV.name,SV.ch,0]]);lbs();if(GO)launch()}}}
-function setup(){mode='setup';hp=null;show('setup');$('nmL').hidden=!RM;$('nm0').value=SV.name;$('join').textContent=RM?'انضمّي':'انطلقي';setMe(SV.ch)}
+ if(Array.isArray(m.L)){HT=1;GO=m.go;roster(m.L.filter(x=>Array.isArray(x)&&typeof x[1]=='string'&&CH[x[2]]));if(mode=='lobby'){if(!RO.some(x=>x[0]==SV.id))roster([...RO,[SV.id,SV.name,SV.ch,0]]);lbs();if(GO)launch()}}}
+function setup(){mode='setup';hp=null;show('setup');$('nmL').hidden=!RM;$('solo').hidden=!!RM;$('nm0').value=SV.name;$('join').textContent=RM?'انضمّي':'انطلقي';setMe(SV.ch)}
 function toLobby(){mode='lobby';hp=null;show('lobby');if(!RO.some(x=>x[0]==SV.id))roster([...RO,[SV.id,SV.name,SV.ch,0]]);lbs();push()}
 function launch(){mode='count';show();hideTags();let n=3;const f=()=>{if(n){card('استعدّي',String(n),'');tone(440,0,.25,.09);n--;setTimeout(f,800)}else{tone(880,0,.7,.1);card(0,0,0,0);go(()=>{SV.on=1;save();begin()},0)}};f()}
 function begin(){hideTags();me.scale.setScalar(1);P.x=P.y=P.tx=P.ty=0;if(SV.p>=24)return finale();toWorld(SV.p/6|0)}
 $('nm0').oninput=()=>$('nm0').classList.remove('bad');
 $('join').onclick=()=>{if(RM){const n=$('nm0').value.trim().replace(/\s+/g,' ');if(n.length<2){$('nm0').classList.add('bad');$('nm0').focus();return}SV.name=n}st0();sfx.tap();save();$('nm0').blur();if(RM&&!GO)go(toLobby);else launch()};
 $('edit').onclick=()=>go(setup);
-$('start').onclick=()=>{st0();sfx.tap();const m=SV.on&&SV.p&&!SV.e;go(()=>{if(SV.e)again();if(m)begin();else setup()})};$('again').onclick=()=>{st0();go(()=>{again();save();setup()})};
-if(RM){connectRoom(RM,{on:m=>{if(m.up||m.hi)push();else fromT(m)}}).then(n=>{NET=n;push()}).catch(()=>{});setInterval(push,20000);document.addEventListener('visibilitychange',()=>document.hidden||push())}
+$('start').onclick=()=>{st0();sfx.tap();const m=SV.on&&SV.p&&!SV.e;go(()=>{if(SV.e)again();if(m&&RM&&HT&&!GO)toLobby();else if(m)begin();else setup()})};$('again').onclick=()=>{st0();go(()=>{again();save();setup()})};
+if(RM){connectRoom(RM,{on:m=>{if(m.up)NET?.send({hi:1});if(m.up||m.hi)push();else fromT(m)}}).then(n=>{NET=n;n.send({hi:1});push()}).catch(()=>{});setInterval(push,20000);document.addEventListener('visibilitychange',()=>document.hidden||push())}
 
 /* ---------- الإطار ---------- */
 const GH=[];function ghosts(t,dt){const on=mode=='fly'&&RO.length>1;let n=0;for(const [id] of RO){const o=LB[id];if(id==SV.id||!o){if(o)o.b.style.visibility='hidden';continue}const d=o.p-SV.p,s=on&&d>=0&&d<4&&n<(por()?3:5);if(!s){if(o.s.parent==S)S.remove(o.s);o.b.style.visibility='hidden';continue}
